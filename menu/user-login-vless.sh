@@ -96,9 +96,23 @@ for i in range(0, len(unique), 100):
             for item in json.loads(r.read()):
                 if item.get("status") == "success":
                     name = item.get("isp") or item.get("org") or "Unknown"
-                    name = name.replace("Telecommunications Sdn Bhd., Digi Internet Exchange", "Digi")
-                    name = name.replace("CelcomDigi Telecommunications Sdn Bhd", "CelcomDigi")
-                    name = name.replace("DiGi Telecommunications Sdn Bhd.", "Digi")
+                    low = name.lower()
+                    if "celcomdigi" in low:
+                        name = "CelcomDigi"
+                    elif "digi" in low:
+                        name = "Digi"
+                    elif "yes" in low or "ytl" in low:
+                        name = "Yes 5G"
+                    elif "maxis" in low:
+                        name = "Maxis"
+                    elif "umobile" in low or "u mobile" in low:
+                        name = "U Mobile"
+                    elif "unifi" in low or "tm technology" in low:
+                        name = "Unifi"
+                    elif "time" in low:
+                        name = "TIME"
+                    elif "telekom malaysia" in low:
+                        name = "TM"
                     isp[item["query"]] = name
     except Exception:
         pass
@@ -112,7 +126,7 @@ print("│ DUPLICATE         : {:<28}│".format(max(0, len(records)-len(unique)
 print("│ UNIQUE USERS      : {:<28}│".format(len(set(u for _,u,_ in records))))
 print("└──────────────────────────────────────────────────┘")
 print()
-print("{:<3} {:<17} {:<14} {}".format("NO", "IP ADDRESS", "ISP", "USER"))
+print("{:<3} {:<17} {:<18} {}".format("NO", "IP ADDRESS", "ISP", "USER"))
 print("─" * 78)
 
 for n, ip in enumerate(unique, 1):
@@ -121,7 +135,7 @@ for n, ip in enumerate(unique, 1):
     if len(account) > 24:
         account = account[:21] + "..."
     print("{:<3} {:<17} {:<14} {}".format(
-        n, ip, provider[:14], account
+        n, ip, provider[:18], account
     ))
 
 print("─" * 78)
