@@ -7,20 +7,20 @@ DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
 [ -z "$DOMAIN" ] && DOMAIN=$(hostname -f 2>/dev/null)
 SERVER_IP=$(curl -4 -s --max-time 3 https://api.ipify.org)
 
-echo -e "${COLOR1}╔══════════════════════════════════════════════════╗${NC}"
-echo -e "${COLOR1}║${NC}${COLBG1}             ${WH}XRAY VLESS USER LOGIN${NC}             ${COLOR1}║${NC}"
-echo -e "${COLOR1}╚══════════════════════════════════════════════════╝${NC}"
-echo -e " ${WH}DOMAIN    :${NC} ${DOMAIN:-Unknown}"
-echo -e " ${WH}SERVER IP :${NC} ${SERVER_IP:-Unknown}"
-echo -e "${COLOR1}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e " ${WH}[1]${NC} Last 1 Hour"
-echo -e " ${WH}[2]${NC} Last 6 Hours"
-echo -e " ${WH}[3]${NC} Last 12 Hours"
-echo -e " ${WH}[4]${NC} Last 24 Hours"
-echo -e " ${WH}[5]${NC} Last 7 Days"
-echo -e " ${WH}[0]${NC} Back to Menu"
-echo -e "${COLOR1}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-read -rp " Select Period : " period
+printf '\n'
+printf ' VLESS LOGIN MONITOR\n'
+printf ' -------------------\n'
+printf ' DOMAIN    : %s\n' "${DOMAIN:-Unknown}"
+printf ' SERVER IP : %s\n' "${SERVER_IP:-Unknown}"
+printf '\n'
+printf ' [1]  Last 1 Hour\n'
+printf ' [2]  Last 6 Hours\n'
+printf ' [3]  Last 12 Hours\n'
+printf ' [4]  Last 24 Hours\n'
+printf ' [5]  Last 7 Days\n'
+printf ' [0]  Back to Menu\n'
+printf '\n'
+read -rp " Period > " period
 
 case "$period" in
 1) HOURS=1; LABEL="1 HOUR" ;;
@@ -32,14 +32,11 @@ case "$period" in
 *) echo "Invalid selection"; sleep 1; continue ;;
 esac
 
-clear
-echo -e "${COLOR1}╔══════════════════════════════════════════════════╗${NC}"
-echo -e "${COLOR1}║${NC}${COLBG1}             ${WH}XRAY VLESS USER LOGIN${NC}             ${COLOR1}║${NC}"
-echo -e "${COLOR1}╚══════════════════════════════════════════════════╝${NC}"
-echo -e " DOMAIN : ${DOMAIN:-Unknown}"
-echo -e " IP     : ${SERVER_IP:-Unknown}"
-echo -e " PERIOD : $LABEL"
-echo -e "${COLOR1}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+printf '\n'
+printf ' VLESS LOGIN  /  %s\n' "$LABEL"
+printf ' DOMAIN : %s\n' "${DOMAIN:-Unknown}"
+printf ' IP     : %s\n' "${SERVER_IP:-Unknown}"
+printf '\n'
 
 python3 - "$HOURS" <<'PYLOGIN'
 import re, json, urllib.request, ipaddress, sys
@@ -117,30 +114,48 @@ for i in range(0, len(unique), 100):
     except Exception:
         pass
 
-print("┌──────────────────────────────────────────────────┐")
-print("│                  LOGIN STATISTICS                │")
-print("├──────────────────────────────────────────────────┤")
-print("│ TOTAL CONNECTIONS : {:<28}│".format(len(records)))
-print("│ UNIQUE IP         : {:<28}│".format(len(unique)))
-print("│ DUPLICATE         : {:<28}│".format(max(0, len(records)-len(unique))))
-print("│ UNIQUE USERS      : {:<28}│".format(len(set(u for _,u,_ in records))))
-print("└──────────────────────────────────────────────────┘")
+DIM = "\033[2m"
+WHITE = "\033[97m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+period_name = {
+    1: "1 HOUR",
+    6: "6 HOURS",
+    12: "12 HOURS",
+    24: "24 HOURS",
+    168: "7 DAYS"
+}.get(hours, str(hours) + " HOURS")
+
 print()
-print("{:<3} {:<17} {:<18} {}".format("NO", "IP ADDRESS", "ISP", "USER"))
-print("─" * 78)
+print(WHITE + BOLD + "VLESS LOGIN STATISTICS" + RESET)
+print(DIM + "Period : " + period_name + RESET)
+print()
+print("TOTAL CONNECTIONS : {}".format(len(records)))
+print("UNIQUE IP         : {}".format(len(unique)))
+print("DUPLICATE         : {}".format(max(0, len(records)-len(unique))))
+print("UNIQUE USERS      : {}".format(len(set(u for _,u,_ in records))))
+
+print()
+print(WHITE + BOLD + "CONNECTED USERS" + RESET)
+print(DIM + "-" * 58 + RESET)
+print(WHITE + BOLD + "{:<2}  {:<15}  {:<13}  {}".format(
+    "NO", "IP ADDRESS", "ISP", "USERNAME") + RESET)
+print(DIM + "-" * 58 + RESET)
 
 for n, ip in enumerate(unique, 1):
     provider = isp.get(ip, "Unknown")
     account = ",".join(sorted(users[ip]))
-    if len(account) > 24:
-        account = account[:21] + "..."
-    print("{:<3} {:<17} {:<14} {}".format(
-        n, ip, provider[:18], account
-    ))
+    if len(account) > 18:
+        account = account[:15] + "..."
 
-print("─" * 78)
-print("ISP Unknown bermaksud maklumat ISP tidak diperoleh.")
-print("Nota: Data berdasarkan rekod access.log yang masih tersedia.")
+    print("{:02d}  {:<15}  {:<13}  {}".format(
+        n, ip, provider[:13], account))
+
+print(DIM + "-" * 58 + RESET)
+print()
+print("ISP Unknown = Maklumat ISP tidak diperoleh.")
+print("Data berdasarkan rekod access.log yang tersedia.")
 PYLOGIN
 
 echo ""
