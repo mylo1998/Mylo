@@ -7,28 +7,38 @@ DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
 [ -z "$DOMAIN" ] && DOMAIN=$(hostname -f 2>/dev/null)
 SERVER_IP=$(curl -4 -s --max-time 3 https://api.ipify.org)
 
+BLUE='\033[1;34m'
+CYAN='\033[1;36m'
+WHITE='\033[1;37m'
+DIM='\033[2m'
+NC='\033[0m'
+
 printf '\n'
-printf ' VLESS LOGIN MONITOR\n'
-printf ' -------------------\n'
-printf ' DOMAIN    : %s\n' "${DOMAIN:-Unknown}"
-printf ' SERVER IP : %s\n' "${SERVER_IP:-Unknown}"
+printf "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
+printf "${WHITE}              VLESS LOGIN MONITOR${NC}\n"
+printf "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
 printf '\n'
-printf ' [1]  Last 1 Hour\n'
-printf ' [2]  Last 6 Hours\n'
-printf ' [3]  Last 12 Hours\n'
-printf ' [4]  Last 24 Hours\n'
-printf ' [5]  Last 7 Days\n'
-printf ' [0]  Back to Menu\n'
+printf " ${CYAN}DOMAIN    ${NC}: %s\n" "${DOMAIN:-Unknown}"
+printf " ${CYAN}SERVER IP ${NC}: %s\n" "${SERVER_IP:-Unknown}"
+printf '\n'
+printf "${BLUE}          SELECT MONITOR PERIOD${NC}\n"
+printf '\n'
+printf " ${CYAN}[01]${NC}  Last 1 Hour       ${CYAN}[02]${NC}  Last 6 Hours\n"
+printf " ${CYAN}[03]${NC}  Last 12 Hours     ${CYAN}[04]${NC}  Last 24 Hours\n"
+printf " ${CYAN}[05]${NC}  Last 7 Days\n"
+printf '\n'
+printf "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
+printf " ${CYAN}[00]${NC}  Back to Main Menu\n"
 printf '\n'
 read -rp " Period > " period
 
 case "$period" in
-1) HOURS=1; LABEL="1 HOUR" ;;
-2) HOURS=6; LABEL="6 HOURS" ;;
-3) HOURS=12; LABEL="12 HOURS" ;;
-4) HOURS=24; LABEL="24 HOURS" ;;
-5) HOURS=168; LABEL="7 DAYS" ;;
-0) break ;;
+1|01) HOURS=1; LABEL="1 HOUR" ;;
+2|02) HOURS=6; LABEL="6 HOURS" ;;
+3|03) HOURS=12; LABEL="12 HOURS" ;;
+4|04) HOURS=24; LABEL="24 HOURS" ;;
+5|05) HOURS=168; LABEL="7 DAYS" ;;
+0|00) break ;;
 *) echo "Invalid selection"; sleep 1; continue ;;
 esac
 
