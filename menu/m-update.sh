@@ -111,6 +111,7 @@ wget -q -O /usr/bin/m-tcp "https://github.com/mylo1998/Mylo/raw/refs/heads/main/
 wget -q -O /usr/bin/m-theme "https://raw.githubusercontent.com/mylo1998/Mylo/refs/heads/main/menu/m-theme.sh" && chmod +x /usr/bin/m-theme
 wget -q -O /usr/bin/m-vmess "https://raw.githubusercontent.com/mylo1998/Mylo/refs/heads/main/menu/m-vmess.sh" && chmod +x /usr/bin/m-vmess
 wget -q -O /usr/bin/m-vless "https://raw.githubusercontent.com/mylo1998/Mylo/refs/heads/main/menu/m-vless.sh" && chmod +x /usr/bin/m-vless
+wget -q -O /usr/local/bin/user-login-vless.sh "https://raw.githubusercontent.com/mylo1998/Mylo/refs/heads/main/menu/user-login-vless.sh" && chmod +x /usr/local/bin/user-login-vless.sh && ln -sf /usr/local/bin/user-login-vless.sh /usr/local/bin/user-login-vless
 wget -q -O /usr/bin/m-trojan "https://raw.githubusercontent.com/mylo1998/Mylo/refs/heads/main/menu/m-trojan.sh" && chmod +x /usr/bin/m-trojan
 
 wget -q -O /usr/bin/system "https://raw.githubusercontent.com/mylo1998/Mylo/refs/heads/main/menu/system.sh" && chmod +x /usr/bin/system
